@@ -158,3 +158,4 @@ app.get('/', (req, res) => {
 app.listen(port, () => {
     console.log(`后端已启动: http://localhost:${port}`);
 });
+module.exports = app;
