@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>牙科门诊管理系统 · 白色版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --primary: #0d6efd;
+            --primary-light: #4d8af0;
+            --primary-dark: #0b5ed7;
+            --primary-bg: #e7f1ff;
+            --sidebar-bg: #ffffff;
+            --sidebar-hover: #f1f5f9;
+            --sidebar-active: #e7f1ff;
+            --text-main: #1e293b;
+            --text-secondary: #475569;
+            --text-light: #94a3b8;
+            --bg-body: #f1f5f9;
+            --bg-white: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 6px 16px rgba(0,0,0,0.04);
+            --shadow-hover: 0 8px 24px rgba(0,0,0,0.08);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.25s ease;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        html { font-size:14px; }
+        body { font-family:var(--font); background:var(--bg-body); color:var(--text-main); min-height:100vh; display:flex; align-items:center; justify-content:center; }
+        button { cursor:pointer; font-family:inherit; border:none; background:none; }
+        input, select, textarea { font-family:inherit; font-size:inherit; }
+        #loginPage { width:100%; min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#e7f1ff,#cfe2ff); padding:20px; }
+        .login-box { background:#fff; border-radius:var(--radius); padding:40px 36px; width:100%; max-width:400px; box-shadow:0 20px 60px rgba(0,0,0,0.10); }
+        .login-box h1 { font-size:24px; font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:10px; }
+        .login-box h1 i { color:var(--primary); }
+        .login-box .sub { color:var(--text-secondary); margin-bottom:24px; font-size:14px; }
+        .form-group { margin-bottom:16px; }
+        .form-group label { display:block; font-weight:500; margin-bottom:4px; font-size:13px; }
+        .form-group input, .form-group select, .form-group textarea { width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:var(--radius-sm); outline:none; transition:border var(--transition); }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(13,110,253,0.12); }
+        .btn-primary { background:var(--primary); color:#fff; padding:12px; border-radius:var(--radius-sm); font-weight:600; font-size:15px; width:100%; cursor:pointer; transition:all var(--transition); border:none; }
+        .btn-primary:hover { background:var(--primary-dark); box-shadow:0 4px 12px rgba(13,110,253,0.3); }
+        .btn-secondary { background:#e2e8f0; color:#1e293b; padding:8px 16px; border-radius:var(--radius-sm); font-weight:500; cursor:pointer; border:none; }
+        .btn-secondary:hover { background:#cbd5e1; }
+        .btn-danger { color:#dc2626; background:transparent; border:none; cursor:pointer; padding:4px 8px; }
+        .btn-danger:hover { background:#fee2e2; border-radius:4px; }
+        .btn-edit { color:var(--primary); background:transparent; border:none; cursor:pointer; padding:4px 8px; }
+        .btn-edit:hover { background:var(--primary-bg); border-radius:4px; }
+        .error { color:#dc2626; margin-top:8px; display:none; }
+        #appContainer { display:none; width:100%; min-height:100vh; background:var(--bg-body); }
+        .app-layout { display:flex; min-height:100vh; }
+        /* 白色侧边栏 */
+        .sidebar { width:240px; background:var(--sidebar-bg); color:#1e293b; display:flex; flex-direction:column; flex-shrink:0; height:100vh; position:sticky; top:0; overflow-y:auto; padding:20px 0 24px; transition:transform var(--transition); z-index:100; border-right:1px solid var(--border-color); }
+        .sidebar-brand { display:flex; align-items:center; gap:12px; padding:0 20px 28px; color:#0f172a; font-weight:700; font-size:18px; letter-spacing:-0.3px; }
+        .sidebar-brand i { font-size:26px; color:var(--primary); }
+        .sidebar-brand span { color:#0f172a; }
+        .sidebar-nav { flex:1; padding:0 12px; }
+        .sidebar-nav .nav-label { font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#5a6f8c; padding:16px 12px 8px; font-weight:600; }
+        .sidebar-nav .nav-item { display:flex; align-items:center; gap:14px; padding:10px 14px; border-radius:var(--radius-sm); color:#475569; font-weight:500; transition:all var(--transition); margin-bottom:2px; cursor:pointer; position:relative; }
+        .sidebar-nav .nav-item i { width:20px; font-size:16px; text-align:center; flex-shrink:0; color:#64748b; }
+        .sidebar-nav .nav-item:hover { background:var(--sidebar-hover); color:#0f172a; }
+        .sidebar-nav .nav-item:hover i { color:#0f172a; }
+        .sidebar-nav .nav-item.active { background:var(--sidebar-active); color:#0d6efd; }
+        .sidebar-nav .nav-item.active i { color:#0d6efd; }
+        .sidebar-nav .nav-item .badge { margin-left:auto; background:var(--primary); color:#fff; font-size:11px; padding:0 8px; border-radius:20px; font-weight:600; line-height:20px; }
+        .sidebar-footer { padding:16px 20px 0; border-top:1px solid var(--border-color); margin-top:8px; }
+        .sidebar-footer .user-card { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:var(--radius-sm); background:#f8fafc; }
+        .sidebar-footer .user-card .avatar { width:36px; height:36px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; color:#fff; flex-shrink:0; }
+        .sidebar-footer .user-card .info { flex:1; min-width:0; }
+        .sidebar-footer .user-card .info .name { font-weight:600; color:#0f172a; font-size:14px; }
+        .sidebar-footer .user-card .info .role { font-size:12px; color:#64748b; }
+        .sidebar-footer .user-card .logout-btn { color:#94a3b8; transition:color var(--transition); font-size:16px; }
+        .sidebar-footer .user-card .logout-btn:hover { color:#dc2626; }
+        .main { flex:1; display:flex; flex-direction:column; height:100vh; overflow:hidden; min-width:0; }
+        .topbar { background:var(--bg-white); padding:12px 28px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border-color); flex-shrink:0; gap:16px; flex-wrap:wrap; }
+        .topbar-left { display:flex; align-items:center; gap:16px; }
+        .topbar-left .menu-toggle { display:none; font-size:20px; color:var(--text-secondary); padding:4px; }
+        .topbar-left .page-title { font-size:18px; font-weight:600; letter-spacing:-0.3px; color:#0f172a; }
+        .topbar-left .page-title small { font-weight:400; color:var(--text-secondary); font-size:14px; margin-left:8px; }
+        .topbar-right { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+        .topbar-right .search-wrap { display:flex; align-items:center; background:var(--bg-body); border-radius:50px; padding:6px 16px 6px 18px; border:1px solid transparent; transition:all var(--transition); min-width:200px; }
+        .topbar-right .search-wrap:focus-within { border-color:var(--primary); background:#fff; box-shadow:0 0 0 3px rgba(13,110,253,0.12); }
+        .topbar-right .search-wrap i { color:var(--text-light); font-size:14px; }
+        .topbar-right .search-wrap input { border:none; background:transparent; padding:6px 10px; font-size:13px; width:140px; outline:none; font-family:inherit; color:var(--text-main); }
+        .topbar-right .search-wrap input::placeholder { color:var(--text-light); }
+        .topbar-right .top-btn { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); background:transparent; transition:all var(--transition); position:relative; font-size:18px; }
+        .topbar-right .top-btn:hover { background:var(--bg-body); color:var(--text-main); }
+        .topbar-right .top-btn .dot { position:absolute; top:8px; right:8px; width:8px; height:8px; background:#ef4444; border-radius:50%; border:2px solid #fff; }
+        .topbar-right .divider { width:1px; height:30px; background:var(--border-color); }
+        .content { flex:1; overflow-y:auto; padding:24px 28px 40px; }
+        .page { display:none; animation:fadeUp 0.3s ease; }
+        .page.active { display:block; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+        .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px; margin-bottom:28px; }
+        .stat-card { background:var(--bg-white); border-radius:var(--radius); padding:20px 22px; box-shadow:var(--shadow); border:1px solid var(--border-color); transition:all var(--transition); }
+        .stat-card:hover { box-shadow:var(--shadow-hover); transform:translateY(-2px); }
+        .stat-card .stat-label { font-size:13px; color:var(--text-secondary); font-weight:500; display:flex; align-items:center; gap:6px; }
+        .stat-card .stat-label i { font-size:14px; }
+        .stat-card .stat-value { font-size:28px; font-weight:700; margin:6px 0 2px; letter-spacing:-0.5px; color:#0f172a; }
+        .stat-card .stat-change { font-size:12px; font-weight:500; display:inline-flex; align-items:center; gap:4px; padding:2px 10px; border-radius:20px; background:var(--primary-bg); }
+        .stat-card .stat-change.up { color:#059669; background:#ecfdf5; }
+        .stat-card .stat-change.down { color:#dc2626; background:#fef2f2; }
+        .stat-card .stat-change.neutral { color:var(--text-secondary); background:var(--bg-body); }
+        .two-col { display:grid; grid-template-columns:2fr 1fr; gap:24px; }
+        @media (max-width:1024px){ .two-col{grid-template-columns:1fr;} }
+        .card { background:var(--bg-white); border-radius:var(--radius); border:1px solid var(--border-color); box-shadow:var(--shadow); overflow:hidden; }
+        .card-header { padding:16px 22px; border-bottom:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+        .card-header h3 { font-size:15px; font-weight:600; color:#0f172a; }
+        .card-header .action-link { font-size:13px; color:var(--primary); font-weight:500; cursor:pointer; display:flex; align-items:center; gap:4px; transition:color var(--transition); }
+        .card-header .action-link:hover { color:var(--primary-dark); }
+        .card-body { padding:16px 22px 22px; }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th { text-align:left; padding:10px 6px 10px 0; font-weight:600; color:var(--text-secondary); border-bottom:1px solid var(--border-color); font-size:12px; text-transform:uppercase; letter-spacing:0.3px; }
+        td { padding:12px 6px 12px 0; border-bottom:1px solid var(--border-color); vertical-align:middle; }
+        tr:last-child td { border-bottom:none; }
+        .status-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 12px; border-radius:20px; font-size:12px; font-weight:500; }
+        .status-badge.done { background:#ecfdf5; color:#059669; }
+        .status-badge.confirmed { background:#eff6ff; color:#2563eb; }
+        .status-badge.pending { background:#fef3c7; color:#d97706; }
+        .status-badge.cancelled { background:#fef2f2; color:#dc2626; }
+        .todo-item { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border-color); }
+        .todo-item:last-child { border-bottom:none; }
+        .todo-item .todo-icon { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--primary-bg); color:var(--primary); flex-shrink:0; }
+        .todo-item .todo-content { flex:1; }
+        .todo-item .todo-content .title { font-weight:500; font-size:14px; color:#0f172a; }
+        .todo-item .todo-content .desc { font-size:12px; color:var(--text-secondary); }
+        .todo-item .todo-action { color:var(--primary); font-weight:500; font-size:13px; white-space:nowrap; cursor:pointer; }
+        .todo-item .todo-action:hover { color:var(--primary-dark); }
+        .page-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
+        .page-toolbar .left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+        .page-toolbar .left .filter-select { padding:6px 14px; border-radius:var(--radius-sm); border:1px solid var(--border-color); background:#fff; font-size:13px; font-family:inherit; color:var(--text-main); outline:none; }
+        .page-toolbar .left .filter-select:focus { border-color:var(--primary); }
+        .btn-primary { background:var(--primary); color:#fff; padding:8px 20px; border-radius:var(--radius-sm); font-weight:500; font-size:13px; display:inline-flex; align-items:center; gap:8px; transition:all var(--transition); border:none; cursor:pointer; }
+        .btn-primary:hover { background:var(--primary-dark); box-shadow:0 4px 12px rgba(13,110,253,0.3); }
+        .btn-outline { border:1px solid var(--border-color); background:#fff; padding:8px 18px; border-radius:var(--radius-sm); font-weight:500; font-size:13px; display:inline-flex; align-items:center; gap:6px; transition:all var(--transition); cursor:pointer; }
+        .btn-outline:hover { border-color:var(--primary); color:var(--primary); }
+        .report-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:16px; margin-bottom:24px; }
+        .report-card { background:var(--bg-white); border-radius:var(--radius-sm); padding:16px 18px; border:1px solid var(--border-color); text-align:center; }
+        .report-card .num { font-size:24px; font-weight:700; color:#0f172a; }
+        .report-card .label { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+        .employee-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
+        .employee-card { background:var(--bg-white); border-radius:var(--radius-sm); padding:18px 16px; border:1px solid var(--border-color); text-align:center; transition:all var(--transition); }
+        .employee-card:hover { box-shadow:var(--shadow-hover); transform:translateY(-2px); }
+        .employee-card .avatar-lg { width:56px; height:56px; border-radius:50%; background:var(--primary-bg); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:600; margin:0 auto 10px; }
+        .employee-card .name { font-weight:600; font-size:15px; color:#0f172a; }
+        .employee-card .role { font-size:13px; color:var(--text-secondary); }
+        .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); backdrop-filter:blur(2px); z-index:300; align-items:center; justify-content:center; padding:20px; }
+        .modal-overlay.show { display:flex; }
+        .modal-box { background:#fff; border-radius:var(--radius); max-width:600px; width:100%; padding:28px 30px; box-shadow:0 20px 60px rgba(0,0,0,0.2); animation:fadeUp 0.25s ease; max-height:90vh; overflow-y:auto; }
+        .modal-box h2 { font-size:20px; font-weight:600; margin-bottom:18px; color:#0f172a; }
+        .modal-box .form-group { margin-bottom:14px; }
+        .modal-box .form-group label { display:block; font-weight:500; margin-bottom:4px; font-size:13px; color:#475569; }
+        .modal-box .form-group input, .modal-box .form-group select, .modal-box .form-group textarea { width:100%; padding:8px 12px; border:1px solid var(--border-color); border-radius:var(--radius-sm); outline:none; transition:border var(--transition); }
+        .modal-box .form-group textarea { min-height:80px; resize:vertical; }
+        .modal-box .form-group input:focus, .modal-box .form-group select:focus, .modal-box .form-group textarea:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(13,110,253,0.12); }
+        .modal-box .modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:20px; padding-top:16px; border-top:1px solid var(--border-color); }
+        .modal-box .modal-actions .btn-secondary { background:var(--bg-body); padding:8px 20px; border-radius:var(--radius-sm); font-weight:500; transition:background var(--transition); }
+        .modal-box .modal-actions .btn-secondary:hover { background:var(--border-color); }
+        .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:150; }
+        .overlay.show { display:block; }
+        .text-muted { color:var(--text-secondary); }
+        .text-primary { color:var(--primary); }
+        .fw-600 { font-weight:600; }
+        .mt-8 { margin-top:8px; }
+        .mb-16 { margin-bottom:16px; }
+        .flex { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        .gap-8 { gap:8px; }
+        .gap-12 { gap:12px; }
+        .items-center { align-items:center; }
+        .w-full { width:100%; }
+        .text-center { text-align:center; }
+        .mt-20 { margin-top:20px; }
+        .bar-chart { display:flex; align-items:flex-end; justify-content:center; gap:18px; height:160px; padding:10px 0; }
+        .bar { width:36px; background:var(--primary); border-radius:4px 4px 0 0; transition:height 0.3s; }
+        .image-upload-preview { max-width:200px; max-height:200px; margin-top:8px; border-radius:4px; border:1px solid var(--border-color); padding:4px; }
+        @media (max-width:820px) {
+            .sidebar { position:fixed; transform:translateX(-100%); width:260px; z-index:200; box-shadow:4px 0 24px rgba(0,0,0,0.2); }
+            .sidebar.open { transform:translateX(0); }
+            .topbar-left .menu-toggle { display:block; }
+            .topbar-right .search-wrap { min-width:auto; }
+            .topbar-right .search-wrap input { width:100px; }
+            .content { padding:16px; }
+            .stats-grid { grid-template-columns:1fr 1fr; }
+            .topbar { padding:10px 16px; }
+        }
+        @media (max-width:480px) {
+            .stats-grid { grid-template-columns:1fr; }
+            .topbar-right .search-wrap input { width:80px; }
+            .topbar-right .divider, .topbar-right .top-btn.hide-mobile { display:none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页 -->
+    <div id="loginPage">
+        <div class="login-box">
+            <h1><i class="fas fa-tooth"></i> Dental ClinicOS</h1>
+            <div class="sub">登录您的门诊管理系统</div>
+            <div id="loginForm">
+                <div class="form-group"><label>账号</label><input type="text" id="loginUsername" placeholder="请输入用户名" value="admin" /></div>
+                <div class="form-group"><label>密码</label><input type="password" id="loginPassword" placeholder="请输入密码" value="123456" /></div>
+                <div id="loginError" class="error">用户名或密码错误</div>
+                <button class="btn-primary" id="loginBtn">登 录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用 -->
+    <div id="appContainer">
+        <div class="app-layout">
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-brand"><i class="fas fa-tooth"></i><span>Dental ClinicOS</span></div>
+                <nav class="sidebar-nav">
+                    <div class="nav-label">导航</div>
+                    <div class="nav-item active" data-page="dashboard"><i class="fas fa-th-large"></i> 工作台</div>
+                    <div class="nav-item" data-page="appointments"><i class="fas fa-calendar-check"></i> 预约管理 <span class="badge" id="apptBadge">0</span></div>
+                    <div class="nav-item" data-page="patients"><i class="fas fa-user-injured"></i> 患者管理</div>
+                    <div class="nav-item" data-page="records"><i class="fas fa-file-medical"></i> 电子病历</div>
+                    <div class="nav-item" data-page="billings"><i class="fas fa-coins"></i> 收费管理</div>
+                    <div class="nav-item" data-page="inventory"><i class="fas fa-boxes"></i> 库存管理</div>
+                    <div class="nav-item" data-page="reports"><i class="fas fa-chart-bar"></i> 统计报表</div>
+                    <div class="nav-item" data-page="employees"><i class="fas fa-users"></i> 员工管理</div>
+                    <div class="nav-label">系统</div>
+                    <div class="nav-item" data-page="users" id="navUsers" style="display:none;"><i class="fas fa-users-cog"></i> 用户管理</div>
+                    <div class="nav-item" data-page="settings"><i class="fas fa-cog"></i> 设置</div>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-card">
+                        <div class="avatar" id="userAvatar">管</div>
+                        <div class="info">
+                            <div class="name" id="userName">管理员</div>
+                            <div class="role" id="userRole">管理员</div>
+                        </div>
+                        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="main">
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+                        <span class="page-title" id="pageTitle">工作台 <small>今日概览</small></span>
+                    </div>
+                    <div class="topbar-right">
+                        <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="搜索患者、预约..." id="globalSearch" /></div>
+                        <button class="top-btn" title="通知"><i class="far fa-bell"></i><span class="dot"></span></button>
+                        <div class="divider"></div>
+                        <button class="top-btn hide-mobile" title="帮助"><i class="far fa-question-circle"></i></button>
+                    </div>
+                </header>
+
+                <div class="content" id="contentArea">
+                    <!-- 工作台 -->
+                    <div class="page active" id="page-dashboard">
+                        <div class="stats-grid" id="dashboardStats"></div>
+                        <div class="two-col">
+                            <div class="card">
+                                <div class="card-header"><h3><i class="far fa-calendar-check text-primary"></i> 今日预约</h3><span class="action-link" data-page="appointments">全部 <i class="fas fa-chevron-right"></i></span></div>
+                                <div class="card-body"><div class="table-wrap"><table><thead><tr><th>患者</th><th>时间</th><th>医生</th><th>状态</th></tr></thead><tbody id="todayAppointments"></tbody></table></div></div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header"><h3><i class="fas fa-tasks text-primary"></i> 待办事项</h3></div>
+                                <div class="card-body" id="todoList"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 预约管理 -->
+                    <div class="page" id="page-appointments">
+                        <div class="page-toolbar">
+                            <div class="left"><span class="fw-600">全部预约</span><select class="filter-select" id="apptFilter"><option value="all">全部状态</option><option value="待确认">待确认</option><option value="已确认">已确认</option><option value="已就诊">已就诊</option><option value="已取消">已取消</option></select></div>
+                            <button class="btn-primary" id="addApptBtn"><i class="fas fa-plus"></i> 新建预约</button>
+                        </div>
+                        <div class="card"><div class="card-body"><div class="table-wrap"><table><thead><tr><th>患者</th><th>日期</th><th>时间</th><th>医生</th><th>状态</th><th>操作</th></tr></thead><tbody id="allAppointments"></tbody></table></div></div></div>
+                    </div>
+
+                    <!-- 患者管理 -->
+                    <div class="page" id="page-patients">
+                        <div class="page-toolbar">
+                            <div class="left"><span class="fw-600">患者列表</span><input type="text" placeholder="搜索患者..." id="patientSearch" style="padding:6px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-color);font-family:inherit;outline:none;font-size:13px;" /></div>
+                            <button class="btn-primary" id="addPatientBtn"><i class="fas fa-user-plus"></i> 添加患者</button>
+                        </div>
+                        <div class="card"><div class="card-body"><div class="table-wrap"><table><thead><tr><th>姓名</th><th>性别</th><th>电话</th><th>病历号</th><th>初诊日期</th><th>操作</th></tr></thead><tbody id="patientTable"></tbody></table></div></div></div>
+                    </div>
+
+                    <!-- 电子病历 -->
+                    <div class="page" id="page-records">
+                        <div class="page-toolbar">
+                            <div class="left"><span class="fw-600">电子病历</span><select class="filter-select" id="recordFilter"><option value="all">全部患者</option></select></div>
+                            <button class="btn-primary" id="addRecordBtn"><i class="fas fa-file-medical-alt"></i> 新建病历</button>
+                        </div>
+                        <div class="card"><div class="card-body"><div class="table-wrap"><table><thead><tr><th>患者</th><th>日期</th><th>主诉</th><th>诊断</th><th>医生</th><th>影像</th><th>操作</th></tr></thead><tbody id="recordTable"></tbody></table></div></div></div>
+                    </div>
+
+                    <!-- 收费管理 -->
+                    <div class="page" id="page-billings">
+                        <div class="page-toolbar">
+                            <div class="left"><span class="fw-600">收费记录</span><select class="filter-select" id="billingFilter"><option value="all">全部状态</option><option value="待支付">待支付</option><option value="已支付">已支付</option><option value="退款">退款</option></select></div>
+                            <button class="btn-primary" id="addBillingBtn"><i class="fas fa-plus"></i> 新增收费</button>
+                        </div>
+                        <div class="card"><div class="card-body"><div class="table-wrap"><table><thead><tr><th>患者</th><th>日期</th><th>项目</th><th>金额</th><th>状态</th><th>操作</th></tr></thead><tbody id="billingTable"></tbody></table></div></div></div>
+                    </div>
+
+                    <!-- 库存管理 -->
+                    <div class="page" id="page-inventory">
+                        <div class="page-toolbar">
+                            <div class="left"><span class="fw-600">库存列表</span><select class="filter-select" id="invFilter"><option value="all">全部分类</option><option value="耗材">耗材</option><option value="设备">设备</option><option value="药品">药品</option></select></div>
+                            <button class="btn-primary" id="addInvBtn"><i class="fas fa-plus"></i> 入库</button>
+                        </div>
+                        <div class="card"><div class="card-body"><div class="table-wrap"><table><thead><tr><th>名称</th><th>分类</th><th>数量</th><th>单位</th><th>预警值</th><th>操作</th></tr></thead><tbody id="inventoryTable"></tbody></table></div></div></div>
+                    </div>
+
+                    <!-- 统计报表 -->
+                    <div class="page" id="page-reports">
+                        <div class="report-grid" id="reportStats"></div>
+                        <div class="card"><div class="card-header"><h3>月度收入趋势</h3></div><div class="card-body text-center"><div class="bar-chart" id="trendBars"></div><div id="trendLabels" style="display:flex;justify-content:center;gap:18px;font-size:12px;color:var(--text-secondary);"></div><div class="text-muted mt-20">* 基于本月收费数据</div></div></div>
+                    </div>
+
+                    <!-- 员工管理 -->
+                    <div class="page" id="page-employees">
+                        <div class="page-toolbar"><span class="fw-600">员工列表</span><button class="btn-primary" id="addEmployeeBtn"><i class="fas fa-user-plus"></i> 添加员工</button></div>
+                        <div class="employee-grid" id="employeeGrid"></div>
+                    </div>
+
+                    <!-- 用户管理 -->
+                    <div class="page" id="page-users">
+                        <div class="card">
+                            <div class="card-header"><h3><i class="fas fa-users-cog text-primary"></i> 用户管理</h3>
+                                <button class="btn-primary" id="addUserBtn" style="width:auto;padding:8px 18px;"><i class="fas fa-user-plus"></i> 添加用户</button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>ID</th><th>用户名</th><th>角色</th><th>操作</th></tr></thead>
+                                        <tbody id="usersTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 设置 -->
+                    <div class="page" id="page-settings">
+                        <div class="card">
+                            <div class="card-header"><h3><i class="fas fa-cog text-primary"></i> 系统设置</h3></div>
+                            <div class="card-body" style="padding:24px 22px;">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:500px;">
+                                    <div><label style="font-weight:500;display:block;margin-bottom:4px;">诊所名称</label><input type="text" id="clinicName" value="微笑牙科门诊" style="width:100%;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-family:inherit;" /></div>
+                                    <div><label style="font-weight:500;display:block;margin-bottom:4px;">联系电话</label><input type="text" id="clinicPhone" value="(010) 8888-6666" style="width:100%;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-family:inherit;" /></div>
+                                    <div><label style="font-weight:500;display:block;margin-bottom:4px;">营业时间</label><input type="text" id="clinicHours" value="08:00 - 18:00" style="width:100%;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-family:inherit;" /></div>
+                                </div>
+                                <button class="btn-primary" id="saveSettings" style="margin-top:20px;">保存设置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box">
+            <h2 id="modalTitle">标题</h2>
+            <div id="modalBody"></div>
+            <div class="modal-actions">
+                <button class="btn-secondary" id="modalCancel">取消</button>
+                <button class="btn-primary" id="modalConfirm">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+       <script>
+        // ============================================================
+        //  配置与工具
+        // ============================================================
+        const API_BASE = 'http://localhost:3000/api';
+        let modalCallback = null;
+        let currentUser = { username: '', role: '' };
+        let currentRecordId = null;
+
+        function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+        function statusBadge(status) {
+            const map = { '已就诊':'done','已确认':'confirmed','待确认':'pending','已取消':'cancelled','已支付':'done','待支付':'pending','退款':'cancelled' };
+            const cls = map[status] || 'pending';
+            return `<span class="status-badge ${cls}"><i class="fas fa-circle" style="font-size:6px;"></i> ${status}</span>`;
+        }
+
+        // ============================================================
+        //  模态框
+        // ============================================================
+        function openModal(title, html, confirmText='确定', callback) {
+            modalCallback = callback;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = html;
+            document.getElementById('modalConfirm').textContent = confirmText;
+            document.getElementById('modalOverlay').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+            modalCallback = null;
+            currentRecordId = null;
+        }
+
+        document.getElementById('modalCancel').addEventListener('click', closeModal);
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === e.currentTarget) closeModal();
+        });
+        document.getElementById('modalConfirm').addEventListener('click', function() {
+            if (modalCallback) {
+                const form = document.getElementById('modalBody');
+                const inputs = form.querySelectorAll('input, select, textarea');
+                const data = {};
+                inputs.forEach(el => { if (el.name) data[el.name] = el.value; });
+                modalCallback(data);
+            } else {
+                closeModal();
+            }
+        });
+
+        // ============================================================
+        //  API
+        // ============================================================
+        async function apiFetch(endpoint, options = {}) {
+            const res = await fetch(API_BASE + endpoint, {
+                headers: { 'Content-Type': 'application/json' },
+                ...options,
+            });
+            const json = await res.json();
+            if (!res.ok) throw new Error(json.message || '请求失败');
+            return json;
+        }
+
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            const res = await fetch(API_BASE + '/upload', {
+                method: 'POST',
+                body: formData,
+            });
+            const json = await res.json();
+            if (!json.success) throw new Error(json.message || '上传失败');
+            return json.filePath;
+        }
+
+        // ============================================================
+        //  数据状态
+        // ============================================================
+        let allAppointments = [], allPatients = [], allRecords = [], allBillings = [], allInventory = [], allEmployees = [], allUsers = [];
+
+        async function loadAppointments() { const d=await apiFetch('/appointments'); allAppointments=d.data||[]; }
+        async function loadPatients() { const d=await apiFetch('/patients'); allPatients=d.data||[]; }
+        async function loadRecords() { const d=await apiFetch('/records'); allRecords=d.data||[]; }
+        async function loadBillings() { const d=await apiFetch('/billings'); allBillings=d.data||[]; }
+        async function loadInventory() { const d=await apiFetch('/inventory'); allInventory=d.data||[]; }
+        async function loadEmployees() { const d=await apiFetch('/employees'); allEmployees=d.data||[]; }
+        async function loadUsers() {
+            if (currentUser.role !== 'admin') return;
+            const res = await fetch(API_BASE + '/users?admin=' + currentUser.username);
+            const json = await res.json();
+            if (json.success) allUsers = json.data;
+            else allUsers = [];
+        }
+
+        // ============================================================
+        //  渲染函数
+        // ============================================================
+        async function renderDashboard() {
+            try {
+                const [appts, billings] = await Promise.all([apiFetch('/appointments'), apiFetch('/billings')]);
+                const apptsList = appts.data || [], billingsList = billings.data || [];
+                const today = todayStr();
+                const todayAppts = apptsList.filter(a => a.date === today);
+                const todayDone = todayAppts.filter(a => a.status === '已就诊').length;
+                const todayIncome = billingsList.filter(b => b.date === today && b.status === '已支付').reduce((s,b) => s + Number(b.amount), 0);
+                const month = today.slice(0,7);
+                const monthIncome = billingsList.filter(b => b.date.startsWith(month) && b.status === '已支付').reduce((s,b) => s + Number(b.amount), 0);
+
+                document.getElementById('dashboardStats').innerHTML = `
+                    <div class="stat-card"><div class="stat-label"><i class="far fa-calendar-alt"></i> 今日预约</div><div class="stat-value">${todayAppts.length}</div><span class="stat-change up"><i class="fas fa-arrow-up"></i> +12%</span></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-user-md"></i> 今日接诊</div><div class="stat-value">${todayDone}</div><span class="stat-change neutral"><i class="fas fa-minus"></i> 与昨日持平</span></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-dollar-sign"></i> 今日收入</div><div class="stat-value">¥${todayIncome.toFixed(0)}</div><span class="stat-change up"><i class="fas fa-arrow-up"></i> +8%</span></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-chart-line"></i> 本月收入</div><div class="stat-value">¥${monthIncome.toFixed(0)}</div><span class="stat-change up"><i class="fas fa-arrow-up"></i> +15%</span></div>
+                `;
+
+                const tbody = document.getElementById('todayAppointments');
+                const show = todayAppts.slice(0,4);
+                if (!show.length) tbody.innerHTML = `<tr><td colspan="4" class="text-muted" style="text-align:center;padding:20px;">今日暂无预约</td></tr>`;
+                else tbody.innerHTML = show.map(a => `<tr><td><strong>${a.patient}</strong></td><td>${a.time}</td><td>${a.doctor}</td><td>${statusBadge(a.status)}</td></tr>`).join('');
+
+                const pendingAppts = allAppointments.filter(a => a.status === '待确认').length;
+                const lowInventory = allInventory.filter(i => i.qty <= i.threshold).length;
+                const todos = [];
+                if (pendingAppts > 0) todos.push({ icon:'fa-clock', title:`${pendingAppts} 项待确认预约`, desc:'请及时处理', action:'查看预约', page:'appointments' });
+                if (lowInventory > 0) todos.push({ icon:'fa-box', title:`${lowInventory} 种库存低于预警`, desc:'建议补货', action:'查看库存', page:'inventory' });
+                const todayPatients = allPatients.filter(p => p.firstVisit === today).length;
+                if (todayPatients > 0) todos.push({ icon:'fa-user', title:`${todayPatients} 位新患者今日初诊`, desc:'欢迎新患者', action:'查看', page:'patients' });
+                if (todos.length === 0) todos.push({ icon:'fa-check-circle', title:'一切就绪', desc:'暂无待办事项', action:'', page:'' });
+
+                const todoContainer = document.getElementById('todoList');
+                todoContainer.innerHTML = todos.map(t => `
+                    <div class="todo-item">
+                        <div class="todo-icon"><i class="fas ${t.icon}"></i></div>
+                        <div class="todo-content"><div class="title">${t.title}</div><div class="desc">${t.desc}</div></div>
+                        ${t.action ? `<span class="todo-action" data-page="${t.page}">${t.action}</span>` : ''}
+                    </div>
+                `).join('');
+                todoContainer.querySelectorAll('.todo-action[data-page]').forEach(el => {
+                    el.addEventListener('click', function() { const p=this.dataset.page; if(p) switchPage(p); });
+                });
+            } catch(e) { console.error('加载仪表盘失败:', e); }
+        }
+
+        // 预约
+        function renderAppointments(filter='all') {
+            let list = allAppointments;
+            if (filter !== 'all') list = list.filter(a => a.status === filter);
+            const tbody = document.getElementById('allAppointments');
+            if (!list.length) { tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:30px;">暂无预约</td></tr>`; return; }
+            tbody.innerHTML = list.map(a => `
+                <tr>
+                    <td><strong>${a.patient}</strong></td>
+                    <td>${a.date}</td>
+                    <td>${a.time}</td>
+                    <td>${a.doctor}</td>
+                    <td>${statusBadge(a.status)}</td>
+                    <td>
+                        <button class="btn-edit" data-id="${a.id}" data-action="editAppt"><i class="fas fa-edit"></i></button>
+                        <button class="btn-danger" data-id="${a.id}" data-action="deleteAppt"><i class="fas fa-trash"></i></button>
+                        <select class="filter-select" style="padding:2px 6px;font-size:12px;width:auto;" data-id="${a.id}" data-action="changeApptStatus">
+                            <option value="待确认" ${a.status==='待确认'?'selected':''}>待确认</option>
+                            <option value="已确认" ${a.status==='已确认'?'selected':''}>已确认</option>
+                            <option value="已就诊" ${a.status==='已就诊'?'selected':''}>已就诊</option>
+                            <option value="已取消" ${a.status==='已取消'?'selected':''}>已取消</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+            bindApptEvents(tbody);
+        }
+
+        function bindApptEvents(tbody) {
+            tbody.querySelectorAll('[data-action="deleteAppt"]').forEach(btn => {
+                btn.onclick = async function() {
+                    const id = this.dataset.id;
+                    if (!confirm('确认删除该预约？')) return;
+                    try { await apiFetch(`/appointments/${id}`, { method:'DELETE' }); await loadAppointments(); renderAppointments(document.getElementById('apptFilter').value); renderDashboard(); updateBadge(); } catch(e){ alert(e.message); }
+                };
+            });
+            tbody.querySelectorAll('[data-action="editAppt"]').forEach(btn => {
+                btn.onclick = function() {
+                    const id = this.dataset.id;
+                    const appt = allAppointments.find(a => a.id === id);
+                    if (!appt) return;
+                    openModal('编辑预约', `
+                        <div class="form-group"><label>患者</label><input name="patient" value="${appt.patient}" /></div>
+                        <div class="form-group"><label>日期</label><input name="date" type="date" value="${appt.date}" /></div>
+                        <div class="form-group"><label>时间</label><input name="time" type="time" value="${appt.time}" /></div>
+                        <div class="form-group"><label>医生</label><input name="doctor" value="${appt.doctor}" /></div>
+                        <div class="form-group"><label>状态</label>
+                            <select name="status">
+                                <option value="待确认" ${appt.status==='待确认'?'selected':''}>待确认</option>
+                                <option value="已确认" ${appt.status==='已确认'?'selected':''}>已确认</option>
+                                <option value="已就诊" ${appt.status==='已就诊'?'selected':''}>已就诊</option>
+                                <option value="已取消" ${appt.status==='已取消'?'selected':''}>已取消</option>
+                            </select>
+                        </div>
+                    `, '保存', async (data) => {
+                        if (!data.patient || !data.date || !data.time || !data.doctor) return alert('请填写完整');
+                        try { await apiFetch(`/appointments/${id}`, { method:'PUT', body:JSON.stringify(data) }); await loadAppointments(); renderAppointments(document.getElementById('apptFilter').value); renderDashboard(); updateBadge(); closeModal(); } catch(e){ alert(e.message); }
+                    });
+                };
+            });
+            tbody.querySelectorAll('[data-action="changeApptStatus"]').forEach(sel => {
+                sel.onchange = async function() {
+                    const id = this.dataset.id;
+                    const newStatus = this.value;
+                    const appt = allAppointments.find(a => a.id === id);
+                    if (!appt) return;
+                    try { await apiFetch(`/appointments/${id}`, { method:'PUT', body:JSON.stringify({...appt, status:newStatus}) }); await loadAppointments(); renderAppointments(document.getElementById('apptFilter').value); renderDashboard(); updateBadge(); } catch(e){ alert(e.message); }
+                };
+            });
+        }
+
+        // 患者
+        function renderPatients(search='') {
+            let list = allPatients;
+            if (search) { const s=search.toLowerCase(); list = list.filter(p => p.name.toLowerCase().includes(s) || p.chartNo.toLowerCase().includes(s)); }
+            const tbody = document.getElementById('patientTable');
+            if (!list.length) { tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:30px;">暂无患者</td></tr>`; return; }
+            tbody.innerHTML = list.map(p => `
+                <tr>
+                    <td><strong>${p.name}</strong></td>
+                    <td>${p.gender}</td>
+                    <td>${p.phone}</td>
+                    <td>${p.chartNo}</td>
+                    <td>${p.firstVisit}</td>
+                    <td>
+                        <button class="btn-edit" data-id="${p.id}" data-action="editPatient"><i class="fas fa-edit"></i></button>
+                        <button class="btn-danger" data-id="${p.id}" data-action="deletePatient"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            bindPatientEvents(tbody);
+        }
+
+        function bindPatientEvents(tbody) {
+            tbody.querySelectorAll('[data-action="deletePatient"]').forEach(btn => {
+                btn.onclick = async function() {
+                    const id = this.dataset.id;
+                    if (!confirm('确认删除该患者？')) return;
+                    try { await apiFetch(`/patients/${id}`, { method:'DELETE' }); await loadPatients(); renderPatients(document.getElementById('patientSearch').value); renderDashboard(); updateRecordFilter(); } catch(e){ alert(e.message); }
+                };
+            });
+            tbody.querySelectorAll('[data-action="editPatient"]').forEach(btn => {
+                btn.onclick = function() {
+                    const id = this.dataset.id;
+                    const patient = allPatients.find(p => p.id === id);
+                    if (!patient) return;
+                    openModal('编辑患者', `
+                        <div class="form-group"><label>姓名</label><input name="name" value="${patient.name}" /></div>
+                        <div class="form-group"><label>性别</label>
+                            <select name="gender">
+                                <option value="男" ${patient.gender==='男'?'selected':''}>男</option>
+                                <option value="女" ${patient.gender==='女'?'selected':''}>女</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>电话</label><input name="phone" value="${patient.phone}" /></div>
+                        <div class="form-group"><label>病历号</label><input name="chartNo" value="${patient.chartNo}" /></div>
+                        <div class="form-group"><label>初诊日期</label><input name="firstVisit" type="date" value="${patient.firstVisit}" /></div>
+                    `, '保存', async (data) => {
+                        if (!data.name || !data.phone || !data.chartNo || !data.firstVisit) return alert('请填写完整');
+                        try { await apiFetch(`/patients/${id}`, { method:'PUT', body:JSON.stringify(data) }); await loadPatients(); renderPatients(document.getElementById('patientSearch').value); renderDashboard(); updateRecordFilter(); closeModal(); } catch(e){ alert(e.message); }
+                    });
+                };
+            });
+        }
+
+        // 病历（含图片）
+        function renderRecords(filter='all') {
+            let list = allRecords;
+            if (filter !== 'all') list = list.filter(r => r.patient === filter);
+            const tbody = document.getElementById('recordTable');
+            if (!list.length) { tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;padding:30px;">暂无病历</td></tr>`; return; }
+            tbody.innerHTML = list.map(r => `
+                <tr>
+                    <td><strong>${r.patient}</strong></td>
+                    <td>${r.date}</td>
+                    <td>${r.complaint}</td>
+                    <td>${r.diagnosis}</td>
+                    <td>${r.doctor}</td>
+                    <td>${r.image ? `<a href="${r.image}" target="_blank"><img src="${r.image}" style="max-width:50px;max-height:50px;border-radius:4px;border:1px solid #e2e8f0;" /></a>` : '-'}</td>
+                    <td>
+                        <button class="btn-edit" data-id="${r.id}" data-action="editRecord"><i class="fas fa-edit"></i></button>
+                        <button class="btn-danger" data-id="${r.id}" data-action="deleteRecord"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            bindRecordEvents(tbody);
+        }
+
+        function bindRecordEvents(tbody) {
+            tbody.querySelectorAll('[data-action="deleteRecord"]').forEach(btn => {
+                btn.onclick = async function() {
+                    const id = this.dataset.id;
+                    if (!confirm('确认删除该病历？')) return;
+                    try { await apiFetch(`/records/${id}`, { method:'DELETE' }); await loadRecords(); renderRecords(document.getElementById('recordFilter').value); } catch(e){ alert(e.message); }
+                };
+            });
+            tbody.querySelectorAll('[data-action="editRecord"]').forEach(btn => {
+                btn.onclick = function() {
+                    const id = this.dataset.id;
+                    const record = allRecords.find(r => r.id === id);
+                    if (!record) return;
+                    currentRecordId = id;
+                    const imageHtml = record.image ? `<div><img src="${record.image}" class="image-upload-preview" id="recordImagePreview" /></div>` : '';
+                    openModal('编辑病历', `
+                        <div class="form-group"><label>患者</label><input name="patient" value="${record.patient}" /></div>
+                        <div class="form-group"><label>日期</label><input name="date" type="date" value="${record.date}" /></div>
+                        <div class="form-group"><label>主诉</label><textarea name="complaint" rows="4">${record.complaint}</textarea></div>
+                        <div class="form-group"><label>诊断</label><textarea name="diagnosis" rows="4">${record.diagnosis}</textarea></div>
+                        <div class="form-group"><label>医生</label><input name="doctor" value="${record.doctor}" /></div>
+                        <div class="form-group"><label>X光片/影像</label>
+                            <input type="file" id="recordImageUpload" accept="image/*" />
+                            <div id="imagePreviewContainer">${imageHtml}</div>
+                            <input type="hidden" name="image" value="${record.image || ''}" id="recordImageHidden" />
+                        </div>
+                    `, '保存', async (data) => {
+                        let imagePath = data.image || '';
+                        const fileInput = document.getElementById('recordImageUpload');
+                        if (fileInput && fileInput.files && fileInput.files.length > 0) {
+                            try { imagePath = await uploadFile(fileInput.files[0]); } catch (e) { alert('图片上传失败: '+e.message); return; }
+                        }
+                        const updatedData = { ...data, image: imagePath };
+                        if (!updatedData.patient || !updatedData.date || !updatedData.complaint || !updatedData.diagnosis || !updatedData.doctor) {
+                            alert('请填写完整');
+                            return;
+                        }
+                        try {
+                            await apiFetch(`/records/${id}`, { method:'PUT', body:JSON.stringify(updatedData) });
+                            await loadRecords();
+                            renderRecords(document.getElementById('recordFilter').value);
+                            closeModal();
+                        } catch (e) { alert(e.message); }
+                    });
+                    setTimeout(() => {
+                        const fileInput = document.getElementById('recordImageUpload');
+                        if (fileInput) {
+                            fileInput.addEventListener('change', function(e) {
+                                const container = document.getElementById('imagePreviewContainer');
+                                if (this.files && this.files[0]) {
+                                    const reader = new FileReader();
+                                    reader.onload = function(ev) {
+                                        container.innerHTML = `<img src="${ev.target.result}" class="image-upload-preview" />`;
+                                        document.getElementById('recordImageHidden').value = '';
+                                    };
+                                    reader.readAsDataURL(this.files[0]);
+                                } else {
+                                    container.innerHTML = '';
+                                }
+                            });
+                        }
+                    }, 100);
+                };
+            });
+        }
+
+        // 收费
+        function renderBillings(filter='all') {
+            let list = allBillings;
+            if (filter !== 'all') list = list.filter(b => b.status === filter);
+            const tbody = document.getElementById('billingTable');
+            if (!list.length) { tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:30px;">暂无收费记录</td></tr>`; return; }
+            tbody.innerHTML = list.map(b => `
+                <tr>
+                    <td><strong>${b.patient}</strong></td>
+                    <td>${b.date}</td>
+                    <td>${b.item}</td>
+                    <td>¥${Number(b.amount).toFixed(2)}</td>
+                    <td>${statusBadge(b.status)}</td>
+                    <td>
+                        <button class="btn-edit" data-id="${b.id}" data-action="editBilling"><i class="fas fa-edit"></i></button>
+                        <button class="btn-danger" data-id="${b.id}" data-action="deleteBilling"><i class="fas fa-trash"></i></button>
+                        <select class="filter-select" style="padding:2px 6px;font-size:12px;width:auto;" data-id="${b.id}" data-action="changeBillingStatus">
+                            <option value="待支付" ${b.status==='待支付'?'selected':''}>待支付</option>
+                            <option value="已支付" ${b.status==='已支付'?'selected':''}>已支付</option>
+                            <option value="退款" ${b.status==='退款'?'selected':''}>退款</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+            bindBillingEvents(tbody);
+        }
+
+        function bindBillingEvents(tbody) {
+            tbody.querySelectorAll('[data-action="deleteBilling"]').forEach(btn => {
+                btn.onclick = async function() {
+                    const id = this.dataset.id;
+                    if (!confirm('确认删除该收费记录？')) return;
+                    try { await apiFetch(`/billings/${id}`, { method:'DELETE' }); await loadBillings(); renderBillings(document.getElementById('billingFilter').value); renderDashboard(); } catch(e){ alert(e.message); }
+                };
+            });
+            tbody.querySelectorAll('[data-action="editBilling"]').forEach(btn => {
+                btn.onclick = function() {
+                    const id = this.dataset.id;
+                    const billing = allBillings.find(b => b.id === id);
+                    if (!billing) return;
+                    openModal('编辑收费', `
+                        <div class="form-group"><label>患者</label><input name="patient" value="${billing.patient}" /></div>
+                        <div class="form-group"><label>日期</label><input name="date" type="date" value="${billing.date}" /></div>
+                        <div class="form-group"><label>项目</label><input name="item" value="${billing.item}" /></div>
+                        <div class="form-group"><label>金额</label><input name="amount" type="number" step="0.01" value="${billing.amount}" /></div>
+                        <div class="form-group"><label>状态</label>
+                            <select name="status">
+                                <option value="待支付" ${billing.status==='待支付'?'selected':''}>待支付</option>
+                                <option value="已支付" ${billing.status==='已支付'?'selected':''}>已支付</option>
+                                <option value="退款" ${billing.status==='退款'?'selected':''}>退款</option>
+                            </select>
+                        </div>
+                    `, '保存', async (data) => {
+                        if (!data.patient || !data.date || !data.item || !data.amount) return alert('请填写完整');
+                        try { await apiFetch(`/billings/${id}`, { method:'PUT', body:JSON.stringify(data) }); await loadBillings(); renderBillings(document.getElementById('billingFilter').value); renderDashboard(); closeModal(); } catch(e){ alert(e.message); }
+                    });
+                };
+            });
+            tbody.querySelectorAll('[data-action="changeBillingStatus"]').forEach(sel => {
+                sel.onchange = async function() {
+                    const id = this.dataset.id;
+                    const newStatus = this.value;
+                    const billing = allBillings.find(b => b.id === id);
+                    if (!billing) return;
+                    try { await apiFetch(`/billings/${id}`, { method:'PUT', body:JSON.stringify({...billing, status:newStatus}) }); await loadBillings(); renderBillings(document.getElementById('billingFilter').value); renderDashboard(); } catch(e){ alert(e.message); }
+                };
+            });
+        }
+
+        // 库存
+        function renderInventory(filter='all') {
+            let list = allInventory;
+            if (filter !== 'all') list = list.filter(i => i.category === filter);
+            const tbody = document.getElementById('inventoryTable');
+            if (!list.length) { tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:30px;">暂无库存</td></tr>`; return; }
+            tbody.innerHTML = list.map(i => `
+                <tr>
+                    <td><strong>${i.name}</strong></td>
+                    <td>${i.category}</td>
+                    <td>${i.qty}</td>
+                    <td>${i.unit}</td>
+                    <td>${i.threshold}</td>
+                    <td>
+                        <button class="btn-edit" data-id="${i.id}" data-action="editInv"><i class="fas fa-edit"></i></button>
+                        <button class="btn-danger" data-id="${i.id}" data-action="deleteInv"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            bindInventoryEvents(tbody);
+        }
+
+        function bindInventoryEvents(tbody) {
+            tbody.querySelectorAll('[data-action="deleteInv"]').forEach(btn => {
+                btn.onclick = async function() {
+                    const id = this.dataset.id;
+                    if (!confirm('确认删除该库存？')) return;
+                    try { await apiFetch(`/inventory/${id}`, { method:'DELETE' }); await loadInventory(); renderInventory(document.getElementById('invFilter').value); renderDashboard(); } catch(e){ alert(e.message); }
+                };
+            });
+            tbody.querySelectorAll('[data-action="editInv"]').forEach(btn => {
+                btn.onclick = function() {
+                    const id = this.dataset.id;
+                    const item = allInventory.find(i => i.id === id);
+                    if (!item) return;
+                    openModal('编辑库存', `
+                        <div class="form-group"><label>名称</label><input name="name" value="${item.name}" /></div>
+                        <div class="form-group"><label>分类</label>
+                            <select name="category">
+                                <option value="耗材" ${item.category==='耗材'?'selected':''}>耗材</option>
+                                <option value="设备" ${item.category==='设备'?'selected':''}>设备</option>
+                                <option value="药品" ${item.category==='药品'?'selected':''}>药品</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>数量</label><input name="qty" type="number" value="${item.qty}" /></div>
+                        <div class="form-group"><label>单位</label><input name="unit" value="${item.unit}" /></div>
+                        <div class="form-group"><label>预警值</label><input name="threshold" type="number" value="${item.threshold}" /></div>
+                    `, '保存', async (data) => {
+                        if (!data.name || !data.qty || !data.unit || !data.threshold) return alert('请填写完整');
+                        try { await apiFetch(`/inventory/${id}`, { method:'PUT', body:JSON.stringify(data) }); await loadInventory(); renderInventory(document.getElementById('invFilter').value); renderDashboard(); closeModal(); } catch(e){ alert(e.message); }
+                    });
+                };
+            });
+        }
+
+        function renderEmployees() {
+            const grid = document.getElementById('employeeGrid');
+            if (!allEmployees.length) { grid.innerHTML = '<div class="text-muted" style="padding:30px;text-align:center;">暂无员工</div>'; return; }
+            grid.innerHTML = allEmployees.map(e => `
+                <div class="employee-card">
+                    <div class="avatar-lg">${e.initials || e.name[0]}</div>
+                    <div class="name">${e.name}</div>
+                    <div class="role">${e.role}</div>
+                    <button class="btn-danger" data-id="${e.id}" data-action="deleteEmp" style="margin-top:8px;"><i class="fas fa-trash"></i> 删除</button>
+                </div>
+            `).join('');
+            grid.querySelectorAll('[data-action="deleteEmp"]').forEach(btn => {
+                btn.onclick = async function() {
+                    const id = this.dataset.id;
+                    if (!confirm('确认删除该员工？')) return;
+                    try { await apiFetch(`/employees/${id}`, { method:'DELETE' }); await loadEmployees(); renderEmployees(); } catch(e){ alert(e.message); }
+                };
+            });
+        }
+
+        function renderReports() {
+            const totalPatients = allPatients.length;
+            const month = todayStr().slice(0,7);
+            const monthAppts = allAppointments.filter(a => a.date.startsWith(month)).length;
+            const monthIncome = allBillings.filter(b => b.date.startsWith(month) && b.status === '已支付').reduce((s,b) => s + Number(b.amount), 0);
+            const satisfaction = '96%';
+            document.getElementById('reportStats').innerHTML = `
+                <div class="report-card"><div class="num">${totalPatients}</div><div class="label">总患者数</div></div>
+                <div class="report-card"><div class="num">${monthAppts}</div><div class="label">本月预约</div></div>
+                <div class="report-card"><div class="num">¥${monthIncome.toFixed(0)}</div><div class="label">本月收入</div></div>
+                <div class="report-card"><div class="num">${satisfaction}</div><div class="label">满意度</div></div>
+            `;
+            const dailyIncome = {};
+            const now = new Date();
+            const year = now.getFullYear(), monthNum = now.getMonth()+1;
+            const daysInMonth = new Date(year, monthNum, 0).getDate();
+            for (let d=1; d<=daysInMonth; d++) {
+                const dateStr = `${year}-${String(monthNum).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const income = allBillings.filter(b => b.date === dateStr && b.status === '已支付').reduce((s,b) => s + Number(b.amount), 0);
+                dailyIncome[dateStr] = income;
+            }
+            const keys = Object.keys(dailyIncome).sort();
+            const last7 = keys.slice(-7);
+            const maxVal = Math.max(...last7.map(k => dailyIncome[k]), 1);
+            const barsContainer = document.getElementById('trendBars');
+            const labelsContainer = document.getElementById('trendLabels');
+            if (last7.length === 0) { barsContainer.innerHTML = '<div class="text-muted">暂无数据</div>'; labelsContainer.innerHTML = ''; }
+            else {
+                barsContainer.innerHTML = last7.map(k => {
+                    const h = (dailyIncome[k] / maxVal) * 140;
+                    return `<div class="bar" style="height:${Math.max(h,6)}px;" title="${k}: ¥${dailyIncome[k].toFixed(0)}"></div>`;
+                }).join('');
+                labelsContainer.innerHTML = last7.map(k => `<span>${k.slice(5)}</span>`).join('');
+            }
+        }
+
+        function renderUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            if (!allUsers.length) { tbody.innerHTML = `<tr><td colspan="4" class="text-muted" style="text-align:center;padding:20px;">暂无用户</td></tr>`; return; }
+            tbody.innerHTML = allUsers.map(u => `
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.username}</td>
+                    <td>${u.role}</td>
+                    <td>${u.username !== 'admin' ? `<button class="btn-danger" data-id="${u.id}" data-action="deleteUser"><i class="fas fa-trash"></i> 删除</button>` : '—'}</td>
+                </tr>
+            `).join('');
+            tbody.querySelectorAll('[data-action="deleteUser"]').forEach(btn => {
+                btn.onclick = async function() {
+                    const id = this.dataset.id;
+                    if (!confirm('确认删除该用户？')) return;
+                    try {
+                        const res = await fetch(API_BASE + '/users/' + id + '?admin=' + currentUser.username, { method:'DELETE' });
+                        const json = await res.json();
+                        if (!json.success) throw new Error(json.message);
+                        await loadUsers();
+                        renderUsers();
+                    } catch(e){ alert(e.message); }
+                };
+            });
+        }
+
+        function updateBadge() {
+            const pending = allAppointments.filter(a => a.status === '待确认').length;
+            document.getElementById('apptBadge').textContent = pending;
+        }
+
+        function updateRecordFilter() {
+            const sel = document.getElementById('recordFilter');
+            const current = sel.value;
+            sel.innerHTML = '<option value="all">全部患者</option>' +
+                allPatients.map(p => `<option value="${p.name}" ${p.name===current?'selected':''}>${p.name}</option>`).join('');
+        }
+
+        // ============================================================
+        //  页面切换
+        // ============================================================
+        const pageTitles = { dashboard:'工作台', appointments:'预约管理', patients:'患者管理', records:'电子病历', billings:'收费管理', inventory:'库存管理', reports:'统计报表', employees:'员工管理', users:'用户管理', settings:'设置' };
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('page-'+pageId);
+            if (target) target.classList.add('active');
+            const titleEl = document.getElementById('pageTitle');
+            const title = pageTitles[pageId] || pageId;
+            titleEl.innerHTML = title + ' <small>' + (pageId==='dashboard'?'今日概览':'') + '</small>';
+            document.querySelectorAll('.sidebar-nav .nav-item').forEach(n => n.classList.remove('active'));
+            const navItem = document.querySelector(`.sidebar-nav .nav-item[data-page="${pageId}"]`);
+            if (navItem) navItem.classList.add('active');
+            closeSidebar();
+            switch(pageId) {
+                case 'dashboard': renderDashboard(); break;
+                case 'appointments': renderAppointments(document.getElementById('apptFilter').value); break;
+                case 'patients': renderPatients(document.getElementById('patientSearch').value); break;
+                case 'records': renderRecords(document.getElementById('recordFilter').value); break;
+                case 'billings': renderBillings(document.getElementById('billingFilter').value); break;
+                case 'inventory': renderInventory(document.getElementById('invFilter').value); break;
+                case 'employees': renderEmployees(); break;
+                case 'users': renderUsers(); break;
+                case 'reports': renderReports(); break;
+                default: break;
+            }
+        }
+
+        // ============================================================
+        //  侧边栏控制
+        // ============================================================
+        function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('show'); }
+        function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
+            item.addEventListener('click', function() { const p=this.dataset.page; if(p) switchPage(p); });
+        });
+        document.querySelectorAll('.action-link[data-page]').forEach(link => {
+            link.addEventListener('click', function() { const p=this.dataset.page; if(p) switchPage(p); });
+        });
+        document.getElementById('menuToggle').addEventListener('click', openSidebar);
+        document.getElementById('overlay').addEventListener('click', closeSidebar);
+
+        // ============================================================
+        //  登录 / 注册（已移除注册，仅管理员添加用户）
+        // ============================================================
+        async function login(username, password) {
+            try {
+                const res = await fetch(API_BASE + '/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    currentUser = data.user;
+                    document.getElementById('loginPage').style.display = 'none';
+                    document.getElementById('appContainer').style.display = 'block';
+                    document.getElementById('userName').textContent = username;
+                    document.getElementById('userAvatar').textContent = username[0].toUpperCase();
+                    document.getElementById('userRole').textContent = currentUser.role === 'admin' ? '管理员' : '普通用户';
+                    document.getElementById('navUsers').style.display = (currentUser.role === 'admin') ? 'flex' : 'none';
+                    await Promise.all([loadAppointments(), loadPatients(), loadRecords(), loadBillings(), loadInventory(), loadEmployees()]);
+                    if (currentUser.role === 'admin') await loadUsers();
+                    renderDashboard();
+                    renderAppointments('all');
+                    renderPatients('');
+                    renderRecords('all');
+                    renderBillings('all');
+                    renderInventory('all');
+                    renderEmployees();
+                    renderReports();
+                    if (currentUser.role === 'admin') renderUsers();
+                    updateBadge();
+                    updateRecordFilter();
+                    return true;
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (e) {
+                alert('登录失败: ' + e.message);
+                return false;
+            }
+        }
+
+        document.getElementById('loginBtn').addEventListener('click', async function() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            if (!username || !password) {
+                document.getElementById('loginError').style.display = 'block';
+                document.getElementById('loginError').textContent = '请输入账号和密码';
+                return;
+            }
+            const ok = await login(username, password);
+            if (!ok) {
+                document.getElementById('loginError').style.display = 'block';
+                document.getElementById('loginError').textContent = '用户名或密码错误';
+            } else {
+                document.getElementById('loginError').style.display = 'none';
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            if (confirm('确认退出登录？')) {
+                document.getElementById('appContainer').style.display = 'none';
+                document.getElementById('loginPage').style.display = 'flex';
+                document.getElementById('loginPassword').value = '';
+                document.getElementById('loginUsername').value = '';
+                currentUser = { username: '', role: '' };
+            }
+        });
+
+        // ============================================================
+        //  用户管理 - 添加用户（仅管理员）
+        // ============================================================
+        document.getElementById('addUserBtn').addEventListener('click', function() {
+            if (currentUser.role !== 'admin') { alert('权限不足'); return; }
+            openModal('添加用户', `
+                <div class="form-group"><label>用户名</label><input name="username" placeholder="设置用户名" /></div>
+                <div class="form-group"><label>密码</label><input name="password" type="password" placeholder="设置密码" /></div>
+            `, '添加', async (data) => {
+                if (!data.username || !data.password) { alert('请填写完整'); return; }
+                try {
+                    const res = await fetch(API_BASE + '/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username: data.username, password: data.password })
+                    });
+                    const json = await res.json();
+                    if (json.success) {
+                        alert('用户添加成功');
+                        await loadUsers();
+                        renderUsers();
+                        closeModal();
+                    } else {
+                        alert(json.message || '添加失败');
+                    }
+                } catch (e) { alert(e.message); }
+            });
+        });
+
+        // ============================================================
+        //  筛选和搜索
+        // ============================================================
+        document.getElementById('apptFilter').addEventListener('change', function() { renderAppointments(this.value); });
+        document.getElementById('patientSearch').addEventListener('input', function() { renderPatients(this.value); });
+        document.getElementById('recordFilter').addEventListener('change', function() { renderRecords(this.value); });
+        document.getElementById('billingFilter').addEventListener('change', function() { renderBillings(this.value); });
+        document.getElementById('invFilter').addEventListener('change', function() { renderInventory(this.value); });
+
+        document.getElementById('globalSearch').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const val = this.value.trim();
+                if (val) {
+                    switchPage('patients');
+                    document.getElementById('patientSearch').value = val;
+                    renderPatients(val);
+                }
+            }
+        });
+
+        // ============================================================
+        //  添加按钮（其他模块）
+        // ============================================================
+        document.getElementById('addApptBtn').addEventListener('click', function() {
+            openModal('新建预约', `
+                <div class="form-group"><label>患者</label><input name="patient" placeholder="患者姓名" /></div>
+                <div class="form-group"><label>日期</label><input name="date" type="date" value="${todayStr()}" /></div>
+                <div class="form-group"><label>时间</label><input name="time" type="time" value="09:00" /></div>
+                <div class="form-group"><label>医生</label><input name="doctor" placeholder="医生姓名" /></div>
+                <div class="form-group"><label>状态</label>
+                    <select name="status">
+                        <option value="待确认">待确认</option>
+                        <option value="已确认">已确认</option>
+                        <option value="已就诊">已就诊</option>
+                        <option value="已取消">已取消</option>
+                    </select>
+                </div>
+            `, '添加', async (data) => {
+                if (!data.patient || !data.date || !data.time || !data.doctor) return alert('请填写完整');
+                try { await apiFetch('/appointments', { method:'POST', body:JSON.stringify(data) }); await loadAppointments(); renderAppointments(document.getElementById('apptFilter').value); renderDashboard(); updateBadge(); closeModal(); } catch(e){ alert(e.message); }
+            });
+        });
+
+        document.getElementById('addPatientBtn').addEventListener('click', function() {
+            openModal('添加患者', `
+                <div class="form-group"><label>姓名</label><input name="name" placeholder="姓名" /></div>
+                <div class="form-group"><label>性别</label>
+                    <select name="gender"><option value="男">男</option><option value="女">女</option></select>
+                </div>
+                <div class="form-group"><label>电话</label><input name="phone" placeholder="电话" /></div>
+                <div class="form-group"><label>病历号</label><input name="chartNo" placeholder="病历号" /></div>
+                <div class="form-group"><label>初诊日期</label><input name="firstVisit" type="date" value="${todayStr()}" /></div>
+            `, '添加', async (data) => {
+                if (!data.name || !data.phone || !data.chartNo || !data.firstVisit) return alert('请填写完整');
+                try { await apiFetch('/patients', { method:'POST', body:JSON.stringify(data) }); await loadPatients(); renderPatients(document.getElementById('patientSearch').value); updateRecordFilter(); closeModal(); } catch(e){ alert(e.message); }
+            });
+        });
+
+        document.getElementById('addRecordBtn').addEventListener('click', function() {
+            const options = allPatients.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+            openModal('新建病历', `
+                <div class="form-group"><label>患者</label><select name="patient">${options}</select></div>
+                <div class="form-group"><label>日期</label><input name="date" type="date" value="${todayStr()}" /></div>
+                <div class="form-group"><label>主诉</label><textarea name="complaint" rows="4" placeholder="主诉"></textarea></div>
+                <div class="form-group"><label>诊断</label><textarea name="diagnosis" rows="4" placeholder="诊断"></textarea></div>
+                <div class="form-group"><label>医生</label><input name="doctor" placeholder="医生姓名" /></div>
+                <div class="form-group"><label>X光片/影像</label>
+                    <input type="file" id="recordImageUploadNew" accept="image/*" />
+                    <div id="imagePreviewContainerNew"></div>
+                    <input type="hidden" name="image" value="" id="recordImageHiddenNew" />
+                </div>
+            `, '添加', async (data) => {
+                let imagePath = '';
+                const fileInput = document.getElementById('recordImageUploadNew');
+                if (fileInput && fileInput.files && fileInput.files.length > 0) {
+                    try { imagePath = await uploadFile(fileInput.files[0]); } catch (e) { alert('图片上传失败: '+e.message); return; }
+                }
+                const finalData = { ...data, image: imagePath };
+                if (!finalData.patient || !finalData.date || !finalData.complaint || !finalData.diagnosis || !finalData.doctor) {
+                    alert('请填写完整');
+                    return;
+                }
+                try {
+                    await apiFetch('/records', { method:'POST', body:JSON.stringify(finalData) });
+                    await loadRecords();
+                    renderRecords(document.getElementById('recordFilter').value);
+                    closeModal();
+                } catch (e) { alert(e.message); }
+            });
+            setTimeout(() => {
+                const fileInput = document.getElementById('recordImageUploadNew');
+                if (fileInput) {
+                    fileInput.addEventListener('change', function(e) {
+                        const container = document.getElementById('imagePreviewContainerNew');
+                        if (this.files && this.files[0]) {
+                            const reader = new FileReader();
+                            reader.onload = function(ev) {
+                                container.innerHTML = `<img src="${ev.target.result}" class="image-upload-preview" />`;
+                            };
+                            reader.readAsDataURL(this.files[0]);
+                        } else {
+                            container.innerHTML = '';
+                        }
+                    });
+                }
+            }, 100);
+        });
+
+        document.getElementById('addBillingBtn').addEventListener('click', function() {
+            const options = allPatients.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+            openModal('新增收费', `
+                <div class="form-group"><label>患者</label><select name="patient">${options}</select></div>
+                <div class="form-group"><label>日期</label><input name="date" type="date" value="${todayStr()}" /></div>
+                <div class="form-group"><label>项目</label><input name="item" placeholder="项目名称" /></div>
+                <div class="form-group"><label>金额</label><input name="amount" type="number" step="0.01" placeholder="0.00" /></div>
+                <div class="form-group"><label>状态</label>
+                    <select name="status">
+                        <option value="待支付">待支付</option>
+                        <option value="已支付">已支付</option>
+                        <option value="退款">退款</option>
+                    </select>
+                </div>
+            `, '添加', async (data) => {
+                if (!data.patient || !data.date || !data.item || !data.amount) return alert('请填写完整');
+                try { await apiFetch('/billings', { method:'POST', body:JSON.stringify(data) }); await loadBillings(); renderBillings(document.getElementById('billingFilter').value); renderDashboard(); closeModal(); } catch(e){ alert(e.message); }
+            });
+        });
+
+        document.getElementById('addInvBtn').addEventListener('click', function() {
+            openModal('入库', `
+                <div class="form-group"><label>名称</label><input name="name" placeholder="名称" /></div>
+                <div class="form-group"><label>分类</label>
+                    <select name="category"><option value="耗材">耗材</option><option value="设备">设备</option><option value="药品">药品</option></select>
+                </div>
+                <div class="form-group"><label>数量</label><input name="qty" type="number" placeholder="数量" /></div>
+                <div class="form-group"><label>单位</label><input name="unit" placeholder="单位" /></div>
+                <div class="form-group"><label>预警值</label><input name="threshold" type="number" placeholder="预警值" /></div>
+            `, '入库', async (data) => {
+                if (!data.name || !data.qty || !data.unit || !data.threshold) return alert('请填写完整');
+                try { await apiFetch('/inventory', { method:'POST', body:JSON.stringify(data) }); await loadInventory(); renderInventory(document.getElementById('invFilter').value); renderDashboard(); closeModal(); } catch(e){ alert(e.message); }
+            });
+        });
+
+        document.getElementById('addEmployeeBtn').addEventListener('click', function() {
+            openModal('添加员工', `
+                <div class="form-group"><label>姓名</label><input name="name" placeholder="姓名" /></div>
+                <div class="form-group"><label>角色</label><input name="role" placeholder="角色" /></div>
+                <div class="form-group"><label>缩写</label><input name="initials" placeholder="缩写（如'李'）" /></div>
+            `, '添加', async (data) => {
+                if (!data.name || !data.role || !data.initials) return alert('请填写完整');
+                try { await apiFetch('/employees', { method:'POST', body:JSON.stringify(data) }); await loadEmployees(); renderEmployees(); closeModal(); } catch(e){ alert(e.message); }
+            });
+        });
+
+        document.getElementById('saveSettings').addEventListener('click', function() {
+            alert('设置已保存（演示功能）');
+        });
+
+        // ============================================================
+        //  初始化
+        // ============================================================
+        document.getElementById('loginPage').style.display = 'flex';
+        document.getElementById('appContainer').style.display = 'none';
+    </script>
+</body>
+</html>
